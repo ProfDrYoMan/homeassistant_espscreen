@@ -11,6 +11,14 @@
   EXIO2 off after brightness stays at zero for 5 s, and enables it with a 50 ms startup wait above zero.
   Brightness uses the expander's PWM directly, without fading.
 
+## 0.4.110 (firmware 0.69.0)
+
+- **A screen built with ESPHome 2026.11 no longer restarts when a media player's card opens.** A screen whose firmware was built outside Tessera with ESPHome 2026.11, in ESPHome Device Builder or with Home Assistant's own firmware update of the device, restarted the moment the card of a player with a track opened: a tap on a media player's tile was enough, every time. The card's seek bar asked where the finger was while there was none on the glass, which the LVGL of ESPHome 2026.11 no longer forgives. Screens that Tessera built itself were not affected. Update the app, then use Update on the screen.
+
+## 0.4.109 (firmware 0.68.0)
+
+- **The SenseCAP Indicator is stable and recommended.** Seeed's SenseCAP Indicator D1 (the GX panel) joins the recommended boards at the top of New screen, with its buzzer as the screen's speaker.
+
 ## 0.4.108 (firmware 0.68.0)
 
 - **A thermostat's tile says more under its name, and you choose what.** A thermostat or airco that was on showed only the temperature it is set to. It now says its mode, that temperature and the room's temperature, such as "Cool · 19° · Now 22.5°". In the tile's settings, under Second line with Automatic chosen, chips switch each part on or off: Mode, Action (what it is doing right now), Set to and Now. A tile whose own − and + already show the set temperature leaves it out of the line. Screens show it after their update.

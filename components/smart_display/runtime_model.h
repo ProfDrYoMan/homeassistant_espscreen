@@ -34,6 +34,7 @@
 // Extra, comes from plain malloc and new, which ESPHome's psram setup (CONFIG_SPIRAM_USE_CAPS_ALLOC) keeps in
 // the internal heap on both boards. The host tests and the host render build have neither, so they take the
 // standard allocator.
+// Its test: tests/test_runtime_model.cpp.
 #if __has_include("esphome/core/defines.h")
 #include "esphome/core/defines.h"
 #endif
@@ -542,6 +543,10 @@ struct Tile {
   // entity that Home Assistant itself names. Only the last one needs an answer from the app: the other three
   // are decided here, so they keep working while Home Assistant is away.
   std::string subtitle = "auto";
+  // A name and a second line wider than their room roll by, round and round, and stand still when they fit (dev,
+  // "name_scroll" and "sub_scroll"; "off" ends them in dots as before). LVGL's own circular scroll with a reading
+  // pause, as a player's title (marquee()).
+  bool name_scroll = true, sub_scroll = true;
   // A camera tile's live picture (firmware 0.2.77+): "display": "live" puts a small picture of the camera in the
   // icon's place, loaded again every `refresh` seconds.
   uint16_t refresh = 15;
@@ -863,9 +868,16 @@ inline size_t (*tile_room)() = largest_tile_block;
 // takes 32-bit words only, free to the debug sensors but never to a string.
 inline size_t internal_free() { return heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT); }
 inline size_t (*heap_room)() = internal_free;
+// The least of it there has been since the screen started: the low mark ESP-IDF keeps for each heap as it allocates,
+// so reading it walks nothing and misses no dip, however short. Said in the screen's health line for a reader of its
+// log; the room for tiles is not measured from it (tile_memory.h, RESERVE, says why). Where the memory inside the chip
+// is more than one heap, each has a low of its own and they add up to a little less than the lowest the whole ever was.
+inline size_t internal_lowest() { return heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT); }
+inline size_t (*heap_low)() = internal_lowest;
 #else
 inline size_t (*tile_room)() = nullptr;
 inline size_t (*heap_room)() = nullptr;
+inline size_t (*heap_low)() = nullptr;
 #endif
 // Every received tile has an explicit page-local placement.
 struct Model;

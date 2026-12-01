@@ -353,7 +353,7 @@ export function childOf(tile: Tile, id: string): ChildTile {
   for (const field of KEY_INTERACTION) if (options[field] !== undefined) Object.assign(interaction, { [field]: clone(options[field]) });
   return { id, content: { kind: "entity", entityId: tile.entity }, appearance, interaction };
 }
-const appearanceKeys = { display: "display", icon: "icon", background: "background", historyHours: "history_hours", refresh: "refresh", subtitle: "sub", fit: "fit", overlay: "overlay",
+const appearanceKeys = { display: "display", icon: "icon", background: "background", historyHours: "history_hours", refresh: "refresh", subtitle: "sub", labelScroll: "name_scroll", subtitleScroll: "sub_scroll", fit: "fit", overlay: "overlay",
   mapEntities: "map", mapFraming: "framing", mapDistance: "distance",
   mapFollow: "follow", mapMarkers: "markers", mapNames: "names", mapZones: "zones", mapStreets: "streets", mapLook: "look",
   energyFlow: "flow", textTemplate: "template",
@@ -461,7 +461,11 @@ export function validatePages(layout: PageLayout, grid: PageGrid, before?: PageL
         occupied.add(cell);
       }
       const entity = entityOf(layout, tile);
-      try { validateCardOptions(tile, entity, footprintSize(tile, grid)); }
+      try {
+        validateCardOptions(tile, entity, footprintSize(tile, grid));
+        // The bedside clock fills its page, always (page_layout.validate_document, GitHub #475).
+        if (entity === "screen.nightstand" && footprintSize(tile, grid) !== "full") throw new Error(t("addon.errors.pages.bedside_full"));
+      }
       catch (error: any) {
         if (kept.get(tile.id) !== JSON.stringify(tile))
           throw new Error(t("addon.errors.pages.on_tile", { page: layout.pages.indexOf(page) + 1,

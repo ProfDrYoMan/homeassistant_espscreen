@@ -10,6 +10,10 @@ substitutions:
   # the loop that runs the light's transition, so the level goes straight to the output, with the light's own gamma.
   OTA_BACKLIGHT: |-
     id(gpio_backlight_pwm)->set_level(powf(screen_settings::current.brightness / 100.0f, id(back_light)->get_gamma_correct()));
+  # The shared core sends standby and alert brightness changes through the no-transition script.
+  SET_BACKLIGHT: "id(set_backlight).execute(level, ms);"
+  # Start at the saved screen brightness, immediately, before the UI begins drawing.
+  BOOT_BACKLIGHT: "id(back_light).turn_on().set_transition_length(0).set_brightness(screen_settings::current.brightness / 100.0f).perform();"
 
 light:
   # The firmware owns the backlight: brightness, standby, night and alerts set it, and the minute tick
